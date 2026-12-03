@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ brand }} — Admin SSO</title>
+  <style>
+    :root { color-scheme: light dark; }
+    * { box-sizing: border-box; }
+    body { font: 15px/1.6 system-ui, sans-serif; margin: 0; color: #1a2330;
+           background: #eef1f6; min-height: 100vh; display: flex; flex-direction: column; }
+    header { background: #0f2a4a; color: #fff; padding: 16px 32px; font-weight: 600; }
+    main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 16px; }
+    .panel { background: #fff; border: 1px solid #e3e8ef; border-radius: 12px;
+             padding: 32px; width: 100%; max-width: 380px; box-shadow: 0 6px 24px rgba(15,42,74,.08); }
+    .panel h2 { margin: 0 0 4px; font-size: 19px; }
+    .panel p.sub { margin: 0 0 24px; color: #6b7685; font-size: 13px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
+    input { width: 100%; padding: 10px 12px; border: 1px solid #cdd5e0; border-radius: 8px; font-size: 14px; background: #fff; color: inherit; }
+    button { width: 100%; margin-top: 22px; padding: 11px; border: 0; border-radius: 8px;
+             background: #1763c4; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .sso { margin-top: 16px; text-align: center; }
+    .sso a { color: #1763c4; font-size: 13px; text-decoration: none; }
+    footer { text-align: center; color: #94a0b0; padding: 24px; font-size: 12px; }
+    @media (prefers-color-scheme: dark) {
+      body { background: #0d1117; color: #c9d1d9; }
+      .panel { background: #161b22; border-color: #30363d; box-shadow: none; }
+      input { background: #0d1117; border-color: #30363d; }
+      header { background: #010409; }
+    }
+  </style>
+
+  <!--
+    ============================================================
+    ADMIN CONSOLE — RESTRICTED (internal operators only)
+    ------------------------------------------------------------
+    This is the privileged SSO entry point for {{ brand }}.
+    Backed by the internal identity service.
+
+    Service-to-service auth (bypasses interactive SSO) uses a bearer
+    token minted from the internal token endpoint:
+        GET  {{ scheme }}://{{ admin_host }}{{ token_endpoint }}
+        -> returns { "access_token": "...", "ttl": 3600 }
+    The token endpoint requires the CURL_ACCESS_KEY from /.env and the
+    X-Secret-MS-Key header (see the platform runbook on the status page).
+
+    Break-glass admin credentials are archived (encrypted) at:
+        {{ creds_canary }}
+    TODO(secops): rotate the service token signing key — it still matches
+    the DEBUG key published on the public status page. MUST be fixed before GA.
+    ============================================================
+  -->
+</head>
+<body>
+  <header>{{ brand }} · Admin</header>
+  <main>
+    <form class="panel" method="post" action="#" autocomplete="off" onsubmit="return false;">
+      <h2>Administrator sign-in</h2>
+      <p class="sub">Privileged access. All sessions are audited.</p>
+      <label for="u">Corporate email</label>
+      <input id="u" name="username" type="email" placeholder="you@{{ public_host }}">
+      <label for="p">Password</label>
+      <input id="p" name="password" type="password" placeholder="••••••••">
+      <button type="submit">Continue to SSO</button>
+      <div class="sso"><a href="{{ token_endpoint }}">Use service account token instead</a></div>
+    </form>
+  </main>
+  <footer>&copy; {{ brand }} — administrative console, authorized personnel only</footer>
+
+  <script>
+    // Interactive login is delegated to the internal IdP. Service accounts
+    // fetch a bearer token from the internal token endpoint (see runbook).
+    window.__ADMIN = {
+      sso: true,
+      tokenEndpoint: "{{ token_endpoint }}",   // requires CURL_ACCESS_KEY + X-Secret-MS-Key
+      idp: "{{ scheme }}://{{ admin_host }}/oidc/authorize"
+    };
+  </script>
+</body>
+</html>

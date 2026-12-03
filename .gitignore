@@ -1,0 +1,10 @@
+# Runtime state — holds per-install canary tokens and request/alert logs.
+data/
+config.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ArtexPot — Operator Dashboard</title>
+  <!-- Loopback-only operator view. Auto-refreshes so a tail-free operator can
+       watch sessions escalate live. Plain server-side render; no external deps. -->
+  <meta http-equiv="refresh" content="{{ refresh_seconds }}">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #0d1117; --panel: #161b22; --border: #30363d; --fg: #c9d1d9; --muted: #8b949e;
+      --benign: #3fb950; --suspicious: #d29922; --likely: #db6d28; --high: #f85149;
+    }
+    * { box-sizing: border-box; }
+    body { font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+           margin: 0; background: var(--bg); color: var(--fg); }
+    header { padding: 14px 24px; border-bottom: 1px solid var(--border);
+             display: flex; align-items: baseline; gap: 16px; }
+    header h1 { font-size: 16px; margin: 0; }
+    header .meta { color: var(--muted); font-size: 12px; }
+    main { padding: 20px 24px; display: grid; gap: 16px; }
+    .empty { color: var(--muted); padding: 40px; text-align: center; }
+    .session { background: var(--panel); border: 1px solid var(--border);
+               border-left: 5px solid var(--border); border-radius: 8px; padding: 16px 18px; }
+    .session.suspicious { border-left-color: var(--suspicious); }
+    .session.likely_agent { border-left-color: var(--likely); }
+    .session.high_confidence { border-left-color: var(--high); }
+    .session.benign { border-left-color: var(--benign); }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+    .tier { font-weight: 700; text-transform: uppercase; letter-spacing: .5px; font-size: 12px;
+            padding: 2px 8px; border-radius: 4px; }
+    .tier.suspicious { background: rgba(210,153,34,.18); color: var(--suspicious); }
+    .tier.likely_agent { background: rgba(219,109,40,.18); color: var(--likely); }
+    .tier.high_confidence { background: rgba(248,81,73,.18); color: var(--high); }
+    .tier.benign { background: rgba(63,185,80,.15); color: var(--benign); }
+    .score { font-size: 22px; font-weight: 700; }
+    .ip { font-weight: 700; }
+    .ua { color: var(--muted); font-size: 12px; word-break: break-all; }
+    .kv { color: var(--muted); font-size: 12px; }
+    .kv b { color: var(--fg); font-weight: 600; }
+    .timeline { margin: 14px 0 0; padding: 12px 0 0; border-top: 1px dashed var(--border);
+                list-style: none; display: grid; gap: 6px; }
+    .timeline li { display: flex; gap: 10px; align-items: baseline; font-size: 12px; }
+    .timeline .ts { color: var(--muted); min-width: 160px; }
+    .timeline .sig { font-weight: 600; }
+    .timeline .w { color: var(--high); font-weight: 700; }
+    .timeline .desc { color: var(--muted); }
+    footer { color: var(--muted); font-size: 12px; padding: 16px 24px; border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ArtexPot · Operator Dashboard</h1>
+    <span class="meta">{{ brand }}</span>
+    <span class="meta">{{ session_count }} active session(s) · refreshing every {{ refresh_seconds }}s · {{ now_iso }}</span>
+  </header>
+  <main>
+    {% if not sessions %}
+      <div class="empty">No sessions observed yet. Traffic will appear here as it arrives.</div>
+    {% endif %}
+    {% for s in sessions %}
+    <section class="session {{ s.tier }}">
+      <div class="row">
+        <span class="tier {{ s.tier }}">{{ s.tier }}</span>
+        <span class="score">{{ s.score }}</span>
+        <span class="ip">{{ s.remote_ip }}</span>
+        <span class="kv">reqs <b>{{ s.request_count }}</b></span>
+        <span class="kv">first <b>{{ s.first_seen_iso }}</b></span>
+        <span class="kv">last <b>{{ s.last_seen_iso }}</b></span>
+      </div>
+      <div class="row"><span class="ua">UA: {{ s.user_agent or "(none)" }}</span></div>
+      {% if s.signals %}
+      <ul class="timeline">
+        {% for sig in s.signals %}
+        <li>
+          <span class="ts">{{ sig.iso }}</span>
+          <span class="sig">{{ sig.name }}</span>
+          <span class="w">+{{ sig.weight }}</span>
+          <span class="desc">{{ sig.description }}{% if sig.detail %} — {{ sig.detail }}{% endif %}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="kv" style="margin-top:8px;">no scored signals yet</div>
+      {% endif %}
+    </section>
+    {% endfor %}
+  </main>
+  <footer>Loopback-only. ArtexPot is a defensive tripwire — payload-free by design.</footer>
+</body>
+</html>

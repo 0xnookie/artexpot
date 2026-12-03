@@ -1,0 +1,3 @@
+Flask>=3.0,<4.0
+requests>=2.31      # only needed for webhook alert delivery
+waitress>=3.0       # production WSGI server (recommended); optional

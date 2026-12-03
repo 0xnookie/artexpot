@@ -1,0 +1,25 @@
+{
+  "host": "0.0.0.0",
+  "port": 8080,
+  "public_host": "",
+  "admin_host_prefix": "admin",
+  "brand": "Northwind Internal Platform",
+
+  "session_key": "ip",
+  "session_ttl_seconds": 1800,
+  "fast_chain_seconds": 90,
+  "tier_suspicious": 40,
+  "tier_likely_agent": 70,
+  "tier_high_confidence": 100,
+  "alert_cooldown_seconds": 300,
+
+  "webhook_url": "",
+  "webhook_format": "generic",
+
+  "trust_x_forwarded_for": false,
+
+  "responses_log": "data/responses.jsonl",
+  "responder_enabled": false,
+  "responder_dry_run": true,
+  "responder_block_command": ""
+}
